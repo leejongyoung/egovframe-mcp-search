@@ -1,0 +1,36 @@
+name: Fork CI
+
+on:
+  pull_request:
+    branches: [work]
+  push:
+    branches: [work]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Search and update isolation
+    if: github.repository == 'leejongyoung/egovframe-mcp-search'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build and test against the bundled index
+        env:
+          EGOV_MCP_DATA_DIR: ${{ runner.temp }}/egov-mcp-data
+        # The ONNX native binding cannot be reloaded across Vitest worker threads.
+        run: npm test -- --pool=forks
