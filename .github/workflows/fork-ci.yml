@@ -32,4 +32,5 @@ jobs:
       - name: Build and test against the bundled index
         env:
           EGOV_MCP_DATA_DIR: ${{ runner.temp }}/egov-mcp-data
-        run: npm test
+        # The ONNX native binding cannot be reloaded across Vitest worker threads.
+        run: npm test -- --pool=forks
