@@ -51,6 +51,8 @@ npx tsc -p tsconfig.tests.json                    # 테스트 코드의 타입 �
 | 갱신과 인덱스 구축 지원 | `dataPaths`, `sources`, `download`, `tarSafe`, `snapshot`, `templateSources`, `updateArgs` | 오버레이 경로 해석, 원격 소스 주소, 다운로드와 tar 해제의 방어, 스냅샷 형식과 xlsx 에서의 합성, 소스 확보, `update` 인자 해석 |
 | 공용 유틸 | `errors`, `text` | 오류 문구 변환, 문자열 처리 |
 
+포크 CI 는 `npm run fetch-model` 로 임베딩 모델을 준비합니다. 캐시에서 복원한 경우에도 384차원 출력이 나오는지 확인합니다. 로컬과 달리 CI 에서는 실행한 테스트가 없거나 한 건이라도 건너뛰면 실패로 처리합니다.
+
 ## 건너뛰는 테스트
 
 준비되지 않은 자원에 의존하는 테스트는 실패하지 않고 건너뜁니다. 결과 요약의 `skipped` 수가 평소와 다르면 아래 자원을 확인합니다.

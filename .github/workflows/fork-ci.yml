@@ -29,8 +29,19 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Cache the embedding model
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: models/Xenova/multilingual-e5-small
+          key: search-embeddings-${{ hashFiles('scripts/fetch-model.mjs', 'package-lock.json') }}
+      - name: Fetch or verify the 384-dimensional embedding model
+        run: npm run fetch-model
       - name: Build and test against the bundled index
         env:
           EGOV_MCP_DATA_DIR: ${{ runner.temp }}/egov-mcp-data
         # The ONNX native binding cannot be reloaded across Vitest worker threads.
-        run: npm test -- --pool=forks
+        run: npm test -- --pool=forks --reporter=default --reporter=json --outputFile="$RUNNER_TEMP/vitest.json"
+      - name: Require every test to pass without skips
+        # Vitest 1 counts skipped tests in numPassedTests. Check each result instead.
+        run: |
+          jq -e '[.testResults[].assertionResults[].status] | length > 0 and all(. == "passed")' "$RUNNER_TEMP/vitest.json"
