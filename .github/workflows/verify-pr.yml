@@ -1,0 +1,26 @@
+name: Search PR verification
+on:
+  push:
+    branches: [ci/jdk-17-21-25]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: c344dc552f040ef7a202cfc79cc85fa100fcb534
+          persist-credentials: false
+          submodules: true
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run fetch-model
+      - run: npx tsc -p tsconfig.tests.json
+      - run: npm test -- --pool=forks
+        env:
+          EGOV_MCP_DATA_DIR: ${{ runner.temp }}/egov-mcp-data
